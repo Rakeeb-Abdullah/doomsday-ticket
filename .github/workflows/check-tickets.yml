@@ -1,0 +1,27 @@
+name: Check Doomsday Tickets
+
+on:
+  schedule:
+    # Runs every 5 minutes (use "*/10 * * * *" if using a private repo to stay well within free minutes)
+    - cron: "*/5 * * * *"
+  workflow_dispatch: # Allows manual testing from the GitHub Actions tab
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check for tickets
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python app.py
