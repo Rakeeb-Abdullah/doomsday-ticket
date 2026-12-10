@@ -5,6 +5,11 @@ on:
     # Runs every 5 minutes (use "*/10 * * * *" if using a private repo to stay well within free minutes)
     - cron: "*/5 * * * *"
   workflow_dispatch: # Allows manual testing from the GitHub Actions tab
+    inputs:
+      keyword:
+        description: "Movie keyword to search for (leave default for Doomsday)"
+        required: false
+        default: "doomsday"
 
 jobs:
   check:
@@ -24,4 +29,5 @@ jobs:
       - name: Check for tickets
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          KEYWORD: ${{ inputs.keyword || 'doomsday' }}
         run: python app.py

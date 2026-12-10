@@ -3,6 +3,7 @@ import sys
 import requests
 
 URL = "https://www.taktikbook.lk/locations/milano-cineplex"
+KEYWORD = os.environ.get("KEYWORD", "doomsday").strip().lower()
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC")
 
 HEADERS = {
@@ -32,7 +33,12 @@ def main() -> None:
     resp = requests.get(URL, headers=HEADERS, timeout=15)
     resp.raise_for_status()
 
-    if "doomsday" in resp.text.lower():
+    body = resp.text.lower()
+    print(
+        f"Checking for {KEYWORD!r} (status={resp.status_code}, bytes={len(resp.text)}, has_milano={'milano' in body})"
+    )
+
+    if KEYWORD in body:
         notify(f"Tickets are live at Milano Cineplex Kegalle! Book now: {URL}")
         print("Match found! Notification sent.")
     else:
